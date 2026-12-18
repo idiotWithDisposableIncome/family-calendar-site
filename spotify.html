@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Back to the kitchen calendar</title>
+<style>
+  body { font: 1.2rem/1.5 system-ui, sans-serif; max-width: 22rem; margin: 20vh auto; padding: 0 1.5rem; color: #15232f; }
+  a { display: inline-block; padding: 0.8rem 1.6rem; border-radius: 0.6rem; background: #17324d; color: #fff; text-decoration: none; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<!-- Spotify sends a phone here after signing in. This page passes the one-time ticket on
+     to the calendar at home. It stores nothing, and the ticket is useless without a code
+     that only the calendar has. -->
+<h1>Almost done</h1>
+<p id="text">Sending you back to the calendar. Stay on the home Wi-Fi.</p>
+<p><a id="finish" hidden>Finish</a></p>
+<script>
+  const given = new URLSearchParams(location.search);
+  const state = given.get("state") || "";
+  // Only ever forward to a private home address, so this can't be used to send people elsewhere.
+  const home = state.match(/^[\w-]+~((?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3})$/);
+  if (home) {
+    const pass = new URLSearchParams({ state });
+    for (const name of ["code", "error"]) if (given.has(name)) pass.set(name, given.get(name));
+    const finish = document.getElementById("finish");
+    finish.href = `http://${home[1]}:8889/callback?${pass}`;
+    finish.hidden = false;
+    location.replace(finish.href);
+  } else {
+    document.getElementById("text").textContent = "Start by scanning the code on the kitchen calendar.";
+  }
+</script>
+</body>
+</html>
